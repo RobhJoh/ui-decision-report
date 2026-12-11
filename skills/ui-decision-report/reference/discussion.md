@@ -11,4 +11,4 @@ Runs while `open-items.mjs` lists findings marked `discuss`, or notes that ask a
 4. Build and republish to the same file path. The page then opens on "only what is open": the discussed findings and the new questions.
 5. Tell the user what is waiting, and stop at gate 4. When they are done, read the decisions back and run `open-items.mjs` again. Repeat until it exits 0, or until the user says to leave the rest open for the team.
 
-Answering the question settles its linked findings: the report sets each one that is undecided or marked `discuss` to `fix` per the chosen option, and the card says so. The user can still click another status (`later`, `accept`) on the finding; that click wins. Increment `discussionRounds` in `state.json` each loop.
+Answering the question settles its linked findings: the report sets each one that is undecided or marked `discuss` to the set's answer status (`fix`, or `owner` under `triage`) per the chosen option, and the card says so. The user can still click another status (`later`, `accept`) on the finding; that click wins. Increment `discussionRounds` in `state.json` each loop.

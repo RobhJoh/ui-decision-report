@@ -8,6 +8,7 @@
   --p0: #b3122e; --p1: #d0560b; --p2: #a87f00; --p3: #5d7186;
   --s0: #c8324b; --s1: #e2774a; --s2: #d9b04a; --s3: #8fbb7d; --s4: #3f9a6b;
   --d-fix: #c2302b; --d-later: #2f6fb3; --d-accept: #3f8f5f; --d-discuss: #8e55b0; --d-open: #b8c1ca;
+  --d-self: #c2302b; --d-owner: #b8681a; --d-cooldown: #2f6fb3; --d-ignore: #3f8f5f;
   --display: system-ui, -apple-system, "Segoe UI", sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -18,13 +19,13 @@
   --accent: #7fa8f0; --accent-fg: #0c1420;
   --p0: #ff5d78; --p1: #ff8a45; --p2: #e9c03a; --p3: #8fa3b8;
   --s0: #a8304a; --s1: #b5603a; --s2: #a88a33; --s3: #5f8a52; --s4: #2f7d55;
-  --d-fix: #ff6b66; --d-later: #6fa3f0; --d-accept: #5cc48f; --d-discuss: #c68be0; --d-open: #3b4957; color-scheme: dark } }
+  --d-fix: #ff6b66; --d-later: #6fa3f0; --d-accept: #5cc48f; --d-discuss: #c68be0; --d-open: #3b4957; --d-self: #ff6b66; --d-owner: #f0a050; --d-cooldown: #6fa3f0; --d-ignore: #5cc48f; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #10161c; --surface: #18212a; --sunk: #202b36; --fg: #e6ebf0; --muted: #9babbb; --line: #2d3a47;
   --accent: #7fa8f0; --accent-fg: #0c1420;
   --p0: #ff5d78; --p1: #ff8a45; --p2: #e9c03a; --p3: #8fa3b8;
   --s0: #a8304a; --s1: #b5603a; --s2: #a88a33; --s3: #5f8a52; --s4: #2f7d55;
-  --d-fix: #ff6b66; --d-later: #6fa3f0; --d-accept: #5cc48f; --d-discuss: #c68be0; --d-open: #3b4957; color-scheme: dark }
+  --d-fix: #ff6b66; --d-later: #6fa3f0; --d-accept: #5cc48f; --d-discuss: #c68be0; --d-open: #3b4957; --d-self: #ff6b66; --d-owner: #f0a050; --d-cooldown: #6fa3f0; --d-ignore: #5cc48f; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); margin: 0; }
 .wrap { max-width: 1440px; margin: 0 auto; padding-block: 28px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 32px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
@@ -270,10 +271,13 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
   const D = JSON.parse(document.getElementById('data').textContent);
   const L = {
     en: {
-      how: 'How to decide', howLede: 'Every finding needs your decision: nothing counts until you click a status. The label under a button marks Claude\'s recommendation. Answering a question sets the findings it settles to Fix; you can still choose another status on each.',
+      how: 'How to decide', howLede: a => `Every finding needs your decision: nothing counts until you click a status. The label under a button marks Claude's recommendation. Answering a question sets the findings it settles to ${a}; you can still choose another status on each.`,
       fix: 'Fix', later: 'Later', accept: 'Accept', discuss: 'Discuss', open: 'Undecided',
       fixD: 'Fix it in this round. Becomes a ready-to-build issue.', laterD: 'Worth doing, not now. Becomes a backlog issue.',
       acceptD: 'Intentional or not worth it. Recorded so the next round does not raise it again.', discussD: 'Needs a conversation first. It comes back in a discussion round with variants.',
+      self: 'I fix it', owner: 'Issue to feature owner', cooldown: 'Issue to cooldown', ignore: 'Ignore',
+      selfD: 'Small and visual. You fix it yourself, in your own pull request.', ownerD: 'Behaviour, flow or data. Becomes an issue assigned to the feature owner.',
+      cooldownD: 'Worth doing, not now. Becomes an issue for the next cooldown.', ignoreD: 'Intentional or not worth it. Recorded with a reason so the next round does not raise it again.',
       findings: 'Findings', decided: 'Decided', questions: 'Open questions', answered: 'answered',
       qLede: 'Design choices the findings leave open. The tagged option is Claude\'s recommendation; pick the one you want.',
       recommended: 'Recommended', recHint: 'Recommended: ', recTag: 'Recommended', inFullView: 'Show in the full view', madeUp: 'Invented in the mockup: ', saved: 'Saved ✓', saving: 'Saving…', saveFailed: 'Not saved. Click again.', undecidedN: 'undecided', themesH: 'Themes', themesLede: 'Jump to a theme. Each finding is still decided on its own.', via: 'per', allThemes: 'All themes', choose: 'Choose this', chosen: 'Chosen', heat: 'Heuristic scores', heatLede: 'Nielsen\'s ten heuristics, scored 0–4 per view. Click a view to jump to it.',
@@ -292,10 +296,13 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
       dims: { accessibility: 'Accessibility', performance: 'Performance', theming: 'Theming', responsive: 'Responsive', integrity: 'Integrity' }
     },
     sv: {
-      how: 'Så beslutar du', howLede: 'Varje fynd behöver ditt beslut: inget räknas förrän du klickar på en status. Etiketten under en knapp visar Claudes rekommendation. Ett svar på en fråga sätter fynden den avgör till Åtgärda; du kan fortfarande välja en annan status på varje fynd.',
+      how: 'Så beslutar du', howLede: a => `Varje fynd behöver ditt beslut: inget räknas förrän du klickar på en status. Etiketten under en knapp visar Claudes rekommendation. Ett svar på en fråga sätter fynden den avgör till ${a}; du kan fortfarande välja en annan status på varje fynd.`,
       fix: 'Åtgärda', later: 'Senare', accept: 'Acceptera', discuss: 'Diskutera', open: 'Obeslutat',
       fixD: 'Åtgärdas i den här omgången. Blir ett issue som är redo att bygga.', laterD: 'Värt att göra, men inte nu. Blir ett backlog-issue.',
       acceptD: 'Avsiktligt eller inte värt det. Sparas så att nästa omgång inte tar upp det igen.', discussD: 'Behöver ett samtal först. Kommer tillbaka i en diskussionsrunda med varianter.',
+      self: 'Jag fixar', owner: 'Issue till funktionsansvarig', cooldown: 'Issue till cooldown', ignore: 'Ignorera',
+      selfD: 'Litet och visuellt. Du fixar det själv i en egen PR.', ownerD: 'Beteende, flöde eller data. Blir ett issue tilldelat funktionsansvarig.',
+      cooldownD: 'Värt att göra, men inte nu. Blir ett issue till nästa cooldown.', ignoreD: 'Avsiktligt eller inte värt det. Sparas med en motivering så att nästa omgång inte tar upp det igen.',
       findings: 'Fynd', decided: 'Beslutade', questions: 'Öppna frågor', answered: 'besvarade',
       qLede: 'Designval som fynden lämnar öppna. Det märkta alternativet är Claudes rekommendation; välj det du vill ha.',
       recommended: 'Rekommenderas', recHint: 'Rekommendation: ', recTag: 'Rekommendation', inFullView: 'Visa i hela vyn', madeUp: 'Påhittat i mockupen: ', saved: 'Sparat ✓', saving: 'Sparar…', saveFailed: 'Sparades inte. Klicka igen.', undecidedN: 'utan beslut', themesH: 'Teman', themesLede: 'Hoppa till ett tema. Varje fynd beslutas fortfarande för sig.', via: 'enligt', allThemes: 'Alla teman', choose: 'Välj detta', chosen: 'Valt', heat: 'Heuristiska poäng', heatLede: 'Nielsens tio heuristiker, 0–4 per vy. Klicka på en vy för att hoppa dit.',
@@ -318,7 +325,7 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
   const T = L[lang];
   const locale = lang === 'sv' ? 'sv-SE' : 'en-GB';
   const SEV = ['P0','P1','P2','P3'];
-  const STATUSES = ['fix','later','accept','discuss'];
+  const SET = D.decisionSet, STATUSES = SET.statuses;
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v); } for (const k of kids.flat()) if (k != null) e.append(k); return e; };
   const sevVar = s => `var(--${s.toLowerCase()})`;
@@ -359,7 +366,7 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
   const screensOf = id => D.screens.filter(s => s.view === id);
   const anchor = id => 'v-' + id.replace(/[^a-z0-9]+/gi, '-');
   const statusOf = f => decisions[f.id]?.status || null;
-  const isOpen = f => !statusOf(f) || statusOf(f) === 'discuss';
+  const isOpen = f => !statusOf(f) || statusOf(f) === SET.discuss;
   const questionById = id => (D.questions ?? []).find(q => q.id === id);
   const optionOf = q => answers[q.id]?.option || null;
   const hasHistory = D.findings.some(f => f.history);
@@ -390,7 +397,7 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
   $('#eyebrow').textContent = [D.meta.project, D.meta.round ? `#${D.meta.round}` : null, D.meta.date].filter(Boolean).join(' · ');
   $('#title').textContent = D.meta.title;
   $('#lede').textContent = D.meta.lede ?? '';
-  $('#how-h').textContent = T.how; $('#how-lede').textContent = T.howLede;
+  $('#how-h').textContent = T.how; $('#how-lede').textContent = T.howLede(T[SET.answer]);
   $('#how').append(...STATUSES.map(k => el('div', { style: `--dc:var(--d-${k})` }, el('h3', { text: T[k] }), el('p', { text: T[k + 'D'] }))));
 
   // Progress lives in the sticky bar: the one number that changes while the user decides.
@@ -647,7 +654,7 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
       el('div', { class: 'seg', role: 'group', 'aria-label': T.status }, STATUSES.map(k => el('div', { class: 'seg-item' },
         el('button', { id: 's-' + f.id + '-' + k, type: 'button', style: `--dc:var(--d-${k})`, 'aria-pressed': String(cur === k), disabled: canWrite ? null : 'disabled', onclick: () => save(f.id, { status: k }) }, T[k]),
         k === f.suggested ? el('span', { class: 'rec-tag', text: T.recTag }) : null))),
-      d.via && cur === 'fix' ? el('p', { class: 'via' }, `${T.fix} ${T.via} `, el('a', { href: '#q-' + d.via.split(' ')[0], text: d.via })) : null,
+      d.via && cur === SET.answer ? el('p', { class: 'via' }, `${T[SET.answer]} ${T.via} `, el('a', { href: '#q-' + d.via.split(' ')[0], text: d.via })) : null,
       note, foot);
     saveLine(foot.firstChild, 'decisions', f.id, d);
     return block;
@@ -680,13 +687,13 @@ table.drift { border-collapse: collapse; width: 100%; font-size: 14px; min-width
   const decisionOf = id => ({ status: decisions[id]?.status ?? null, note: decisions[id]?.note ?? '', via: decisions[id]?.via ?? null });
   // A status the user clicks is their own decision, so it drops any link to a question's answer.
   const save = (id, patch) => write('decisions', id, decisionOf(id), 'status' in patch ? { ...patch, via: null } : patch);
-  // Answering a question settles the findings that wait on it: undecided or discuss findings become fix
+  // Answering a question settles the findings that wait on it: undecided or discuss findings get the set's answer status
   // per the chosen option. Changing the answer moves them along; clearing it hands them back undecided.
   async function saveAnswer(id, patch) {
     if (!(await write('answers', id, { option: answers[id]?.option ?? null, note: answers[id]?.note ?? '' }, patch)) || !('option' in patch)) return;
     for (const f of D.findings.filter(x => x.question === id)) {
       const d = decisionOf(f.id), fromAnswer = d.via?.startsWith(id + ' ');
-      if (patch.option && (!d.status || d.status === 'discuss' || fromAnswer)) await write('decisions', f.id, d, { status: 'fix', via: `${id} ${patch.option}` });
+      if (patch.option && (!d.status || d.status === SET.discuss || fromAnswer)) await write('decisions', f.id, d, { status: SET.answer, via: `${id} ${patch.option}` });
       else if (!patch.option && fromAnswer) await write('decisions', f.id, d, { status: null, via: null });
     }
   }
