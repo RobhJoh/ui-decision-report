@@ -52,3 +52,14 @@ Write the drafts to `<round>/issue-drafts.md` and show them first:
 - where it all goes.
 
 Creating issues is outward-facing, so create them only after the user says yes. Then put each issue's link in `plan.md`.
+
+## Under the triage set
+
+When `meta.decisionSet` is `triage`, the hand-off follows the statuses instead of the phases above:
+
+- **`self`**: no issue. `plan.md` lists them first, as "I fix it", with their acceptance criteria. The user, or a skill acting for them, fixes them in their own pull request.
+- **`owner`**: one issue per finding, assigned to the feature owner. Find the owner as the repo's instructions or the calling skill say; ask the user when you cannot tell. Show each draft on its own, and create it only once the user approves it, changes it or strikes it.
+- **`cooldown`**: one issue per finding, with the tracker's cooldown label (or its backlog label when it has none). Drafts are approved one by one, as for `owner`.
+- **`ignore`**: stays in `findings.md` with the user's reason.
+
+Each issue says where the problem is, why it matters, the design rule or principle it breaks, the wanted behaviour, and its acceptance criteria. No parent issue and no dependencies unless the user asks for them.

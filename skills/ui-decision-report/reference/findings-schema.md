@@ -11,6 +11,7 @@ The one file a round revolves around. Reviewers return pieces of it, synthesis m
     "date": "2026-11-26",
     "language": "sv",                            // "sv" | "en": report UI, findings.md, plan and issues
     "stage": "decisions",                        // "decisions" | "discussion" | "verify"
+    "decisionSet": "standard",                   // "standard" (default) | "triage": the statuses the user decides with
     "discussionRound": 1,                        // the current discussion loop, when stage is "discussion"
     "lede": "Twelve views at desktop and phone width …",
     "previousRounds": ["docs/design-review/2026-10-29"],
@@ -79,6 +80,19 @@ The one file a round revolves around. Reviewers return pieces of it, synthesis m
 }
 ```
 
+## Decision sets
+
+`meta.decisionSet` picks the statuses the report offers; `scripts/decision-sets.mjs` defines them. The rest of the skill names statuses by the standard set. Under `triage`, read each one by its role:
+
+| Role | `standard` | `triage` |
+|---|---|---|
+| Act on it in this round; an answered question gives this status | `fix` | `owner` (Issue to feature owner); `self` (I fix it) also acts now |
+| Worth doing, not now | `later` | `cooldown` (Issue to cooldown) |
+| Intentional or not worth it | `accept` | `ignore` (Ignore), with a reason in the note |
+| Needs a conversation first | `discuss` | `discuss` |
+
+So "planned" means `fix` and `later` in the standard set, and `self`, `owner` and `cooldown` in the triage set. How each lands in the plan and tracker is in `tracker.md`.
+
 ## Field rules
 
 - **ids** are lower-case ASCII slugs that say what the item is about (`orders-status-ambiguous`), never counters. Once published they are final. A follow-up round reuses the earlier id for the same problem.
@@ -88,6 +102,7 @@ The one file a round revolves around. Reviewers return pieces of it, synthesis m
   - `later`: worth doing, but not now (large refactor, low value, blocked, or a new feature).
   - `accept`: intentional, a locked brand element, or a placeholder that other work replaces.
   - `discuss`: a product or behaviour question with no clear answer. When the open part is a choice between concrete design alternatives, write a question instead, link the finding to it, and suggest `fix`.
+  - Under `triage`: `self` for a small visual change the user can make alone (spacing, colour, copy, icon, token); `owner` for behaviour, flow or data; `cooldown` and `ignore` as `later` and `accept`; `discuss` as above. A finding linked to a question gets `owner`.
 - **pin** marks one element. Leave it out for findings about the whole view; the card then shows ▣ instead of a number.
 - **mockup** is a pair: a zoom image (`.jpg`, `.png`, `.webp`) of the changed part, and the full view as standalone HTML in `mockupView` / `afterView` / `beforeView` (see `synthesis.md`). A mockup without a zoom may be the HTML alone; it then shows in a scaled frame. Sketches are not used.
 - **question** links a finding to the question that settles it, and the question lists it in `findings`. Set both.

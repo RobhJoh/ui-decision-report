@@ -1,7 +1,7 @@
 // Checks a findings.json against the schema in reference/findings-schema.md.
 // Returns a list of error strings; empty means valid.
 export const SEVERITIES = ['P0', 'P1', 'P2', 'P3'];
-export const STATUSES = ['fix', 'later', 'accept', 'discuss'];
+import { DECISION_SETS } from './decision-sets.mjs';
 const SOURCES = ['critique', 'audit'];
 const HISTORY = ['new', 'remaining', 'changed'];
 const VERIFICATION = ['done', 'partial', 'missing', 'regression'];
@@ -20,6 +20,8 @@ export function validate(data, fileExists) {
   if (!isText(m.title)) err('meta.title is required');
   if (!['sv', 'en'].includes(m.language)) err('meta.language must be "sv" or "en"');
   if (!isText(m.date)) err('meta.date is required');
+  if (m.decisionSet !== undefined && !DECISION_SETS[m.decisionSet]) err(`meta.decisionSet must be one of ${Object.keys(DECISION_SETS)}`);
+  const STATUSES = (DECISION_SETS[m.decisionSet ?? 'standard'] ?? DECISION_SETS.standard).statuses;
   if (m.stage !== undefined && !['decisions', 'discussion', 'verify'].includes(m.stage)) err('meta.stage must be decisions, discussion or verify');
 
   const views = data.views ?? [], screens = data.screens ?? [], findings = data.findings ?? [], questions = data.questions ?? [];

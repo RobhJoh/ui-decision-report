@@ -23,7 +23,8 @@ Modes:
   - `capture.mjs`: sign-in per role, screenshots, pins, mockup renders, crops and zooms.
   - `build.mjs`: validates and renders the report.
   - `open-items.mjs`: lists what is still undecided.
-  - `decisions.mjs`: the rule both scripts share: an answered question makes its linked findings `fix`.
+  - `decision-sets.mjs`: the two decision sets, `standard` and `triage` (see [`reference/findings-schema.md`](reference/findings-schema.md), "Decision sets").
+  - `decisions.mjs`: the rule both scripts share: an answered question gives its linked findings the set's answer status (`fix`, or `owner` under `triage`).
   - `writeback.mjs`: writes the decisions into the repo.
 - `reference/`, one file per phase; read each when its phase starts:
   - `findings-schema.md`: the `findings.json` every step shares;
@@ -41,7 +42,7 @@ The round folder holds `state.json`; write it at every phase change and gate:
 ```json
 { "mode": "review", "phase": 2, "gate": "waiting-on-user", "roundDir": "docs/design-review/2026-11-26",
   "language": "sv", "designRules": ["DESIGN.md", "https://figma.com/…"], "brand": ["logo", "primary colour"],
-  "roles": ["admin", "technician"], "tracker": { "kind": "github", "repo": "owner/name" },
+  "roles": ["admin", "technician"], "tracker": { "kind": "github", "repo": "owner/name" }, "decisionSet": "standard",
   "designManual": false, "artifactUrl": null, "discussionRounds": 0, "updatedAt": "2026-11-26T15:00:00Z" }
 ```
 
@@ -75,9 +76,10 @@ Each phase ends at a **gate**: say what was done and what the user must decide, 
 
    Tell the user what you found. Always ask whether the product has a design manual or brand rules you have not found, inside or outside the repo (a Figma file, a PDF, a web page), and which parts of the brand are locked. Record the sources in `designRules` and the locked parts in `brand`. With none, say the review uses Impeccable's general criteria.
 6. **Design manual afterwards**: ask whether the round should end with Impeccable writing a `DESIGN.md` from the decided direction. Record the answer in `designManual`. When yes, it becomes the plan's first task and first issue, and every other task waits for it.
-7. **Tracker**: find it as [`reference/tracker.md`](reference/tracker.md) says, and confirm it. Nothing is written there before phase 5.
-8. For a follow-up round, read the latest earlier `findings.json`: its decisions decide what the reviewers skip (`accept`) and track (`fix`, `later`, `discuss`).
-9. Write `state.json`, show the settings, and stop at **gate 0**.
+7. **Decision set**: `standard` (Fix, Later, Accept, Discuss) unless the user or the calling skill names `triage` (I fix it, Issue to feature owner, Issue to cooldown, Ignore, Discuss). Record it in `state.json` and `meta.decisionSet`. Statuses in this skill are named by the standard set; under `triage`, read them by the table in [`reference/findings-schema.md`](reference/findings-schema.md).
+8. **Tracker**: find it as [`reference/tracker.md`](reference/tracker.md) says, and confirm it. Nothing is written there before phase 5.
+9. For a follow-up round, read the latest earlier `findings.json`: its decisions decide what the reviewers skip (`accept`) and track (`fix`, `later`, `discuss`).
+10. Write `state.json`, show the settings, and stop at **gate 0**.
 
 ## 1. Capture
 
@@ -100,7 +102,7 @@ Follow [`reference/capture.md`](reference/capture.md): propose the views, with t
    - `icon: "checklist"`.
 
    Put the URL in `meta.artifactUrl` and in `state.json`, then build and republish to the same file path.
-5. Give the user the link. Every finding needs a status and every question an option. The label under a button marks your recommendation, and nothing is decided until the user clicks. Answering a question makes its linked findings `fix`; the card says so, and the user can still click another status. Each card says when its decision is saved. Stop at **gate 3**.
+5. Give the user the link. Every finding needs a status and every question an option. The label under a button marks your recommendation, and nothing is decided until the user clicks. Answering a question gives its linked findings the set's answer status; the card says so, and the user can still click another status. Each card says when its decision is saved. Stop at **gate 3**.
 6. When the user says they are done:
    1. Read the `decisions` and `answers` collections with `ArtifactData` `list` into `<round>/.work/decisions.json` (shape in the schema).
    2. Run `open-items.mjs <round> <round>/.work/decisions.json`. Before you report an item as undecided, read its document again with `ArtifactData` `get`: a `list` right after a click can miss it. Then show what is still open.

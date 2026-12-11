@@ -15,7 +15,7 @@ Merge `parts/*.json` into `<round>/findings.json` (shape in `findings-schema.md`
 
 - **Themes**: rename the reviewers' themes into the units the plan will build. Use a shared building block ("Page header", "Date and money formats") or a view area ("Order page"). Each finding gets exactly one theme.
 - **Recommendation**: check each `suggested` against the schema's rules and give it a one-line `suggestedWhy`. Be decisive. `discuss` is for open product or behaviour questions, not for findings you are unsure of.
-- **Questions**: turn `questionCandidates` worth the user's time into `questions`. Each gets 2–4 options, one of them recommended. Link it both ways: the ids from the candidate's `findings` go in the question's `findings`, and each of those findings gets `question` set to the question's id. The report uses that link: an answer turns the linked findings into `fix` per the chosen option.
+- **Questions**: turn `questionCandidates` worth the user's time into `questions`. Each gets 2–4 options, one of them recommended. Link it both ways: the ids from the candidate's `findings` go in the question's `findings`, and each of those findings gets `question` set to the question's id. The report uses that link: an answer turns the linked findings into the set's answer status (`fix`, or `owner` under `triage`) per the chosen option.
 - **History** (follow-up rounds): every finding has `history`. For earlier `fix` findings that no reviewer reported again, check the new screenshots, and add the ones still there as `remaining`.
 - Fill `meta` (accent colour and fonts from the project's tokens) and copy `screens.json` into `screens`.
 

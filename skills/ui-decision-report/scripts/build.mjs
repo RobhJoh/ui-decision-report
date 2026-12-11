@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from './validate.mjs';
+import { decisionSet } from './decision-sets.mjs';
 
 const roundDir = process.argv[2];
 if (!roundDir) { console.error('Usage: node build.mjs <roundDir>'); process.exit(2); }
@@ -19,7 +20,8 @@ if (errors.length) {
 const here = dirname(fileURLToPath(import.meta.url));
 const template = readFileSync(join(here, '..', 'template', 'report.html'), 'utf8');
 const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const json = JSON.stringify(data).replace(/</g, '\\u003c');
+// The page gets the round's decision set beside the data, so it decides by the same rule as the scripts.
+const json = JSON.stringify({ ...data, decisionSet: decisionSet(data.meta) }).replace(/</g, '\\u003c');
 const html = template.replace('__TITLE__', () => escapeHtml(data.meta.title)).replace('__DATA__', () => json);
 writeFileSync(join(roundDir, 'report.html'), html);
 
